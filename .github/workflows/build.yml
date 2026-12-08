@@ -2,7 +2,11 @@ name: APK 빌드
 
 on:
   push:
+    branches: [tower-apk]
   workflow_dispatch:
+
+permissions:
+  contents: write
 
 jobs:
   build:
@@ -22,8 +26,27 @@ jobs:
       - name: APK 만들기
         run: gradle assembleRelease --no-daemon
 
-      - name: APK 올리기
+      - name: APK 이름 정리
+        run: cp app/build/outputs/apk/release/*.apk tower.apk
+
+      - name: APK 올리기 (Actions)
         uses: actions/upload-artifact@v4
         with:
           name: tower-apk
-          path: app/build/outputs/apk/release/*.apk
+          path: tower.apk
+
+      - name: APK를 apk-out 브랜치에 저장
+        run: |
+          mkdir out && cp tower.apk out/ && cd out
+          git init -q -b apk-out
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add tower.apk && git commit -qm "APK ${GITHUB_SHA::7}"
+          git push -f "https://x-access-token:${{ secrets.GITHUB_TOKEN }}@github.com/${GITHUB_REPOSITORY}.git" apk-out
+
+      - name: 릴리스에 올리기 (휴대폰에서 바로 받기)
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release delete tower-latest -y --cleanup-tag || true
+          gh release create tower-latest tower.apk --target "${GITHUB_SHA}" --title "무한의 탑 앱 (최신)" --notes "웹 게임을 전체화면으로 띄우는 앱입니다. tower.apk를 받아 설치하세요."
