@@ -14,6 +14,7 @@ import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.view.WindowManager;
 import android.webkit.CookieManager;
+import android.webkit.JavascriptInterface;
 import android.webkit.WebChromeClient;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
@@ -70,6 +71,8 @@ public class MainActivity extends Activity {
         cm.setAcceptCookie(true);
         cm.setAcceptThirdPartyCookies(web, true);
 
+        // 게임의 나가기 버튼이 부르는 창구 (window.TowerApp.exit())
+        web.addJavascriptInterface(new Bridge(), "TowerApp");
         web.setWebChromeClient(new WebChromeClient());
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -82,6 +85,13 @@ public class MainActivity extends Activity {
         if (savedInstanceState != null) web.restoreState(savedInstanceState);
         else web.loadUrl(GAME_URL);
         hideBars();
+    }
+
+    private class Bridge {
+        @JavascriptInterface
+        public void exit() {
+            runOnUiThread(() -> { CookieManager.getInstance().flush(); finishAndRemoveTask(); });
+        }
     }
 
     // 페이지가 늦게 그려질 수 있어서 몇 초 동안 반복해서 펼칩니다.
