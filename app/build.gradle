@@ -1,0 +1,38 @@
+plugins {
+    id 'com.android.application'
+}
+
+android {
+    namespace 'com.tower.infinite'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.tower.infinite'
+        minSdk 24
+        targetSdk 34
+        versionCode 1
+        versionName '0.1'
+    }
+
+    // 개인 설치용 서명 키 (항상 같은 키로 서명해야 새 APK를 지우지 않고 덮어 설치할 수 있음)
+    signingConfigs {
+        tower {
+            storeFile file('tower.jks')
+            storePassword 'tower1234'
+            keyAlias 'tower'
+            keyPassword 'tower1234'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled false
+            signingConfig signingConfigs.tower
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+}
